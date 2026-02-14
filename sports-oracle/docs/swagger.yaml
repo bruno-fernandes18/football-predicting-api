@@ -1,0 +1,156 @@
+openapi: "3.0.3"
+info:
+  title: Sports Oracle API
+  description: |
+    Predict football match outcomes and track your accuracy.
+  version: "1.0.0"
+  contact:
+    name: Sports Oracle Team
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Development
+
+security:
+  - BearerAuth: []
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [email, username, password]
+      properties:
+        email:
+          type: string
+          format: email
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+        password:
+          type: string
+          minLength: 8
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    TokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+          example: Bearer
+        expiresIn:
+          type: integer
+
+    CreatePrediction:
+      type: object
+      required: [matchId, predictedResult]
+      properties:
+        matchId:
+          type: string
+          format: uuid
+        predictedResult:
+          type: string
+          enum: [HOME_WIN, AWAY_WIN, DRAW]
+
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new user
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: User registered
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: JWT token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+
+  /matches:
+    get:
+      tags: [Matches]
+      summary: List matches
+      parameters:
+        - in: query
+          name: leagueId
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [SCHEDULED, LIVE, FINISHED]
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Paginated matches
+
+  /predictions:
+    post:
+      tags: [Predictions]
+      summary: Create a prediction
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePrediction"
+      responses:
+        "201":
+          description: Prediction created
+
+  /predictions/my:
+    get:
+      tags: [Predictions]
+      summary: Get user predictions
+      responses:
+        "200":
+          description: User predictions
+
+  /leaderboard:
+    get:
+      tags: [Leaderboard]
+      summary: Global rankings
+      responses:
+        "200":
+          description: Leaderboard

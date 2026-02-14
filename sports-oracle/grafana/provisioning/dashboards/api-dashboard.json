@@ -1,0 +1,50 @@
+{
+  "dashboard": {
+    "title": "Sports Oracle — API Metrics",
+    "uid"  : "sports-oracle-main",
+    "panels": [
+      {
+        "title": "HTTP Request Rate",
+        "type" : "graph",
+        "targets": [
+          {
+            "expr"        : "rate(http_requests_total{service=\"sports-oracle\"}[5m])",
+            "legendFormat": "{{method}} {{route}} {{status}}"
+          }
+        ],
+        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 }
+      },
+      {
+        "title": "Response Latency (p95)",
+        "type" : "graph",
+        "targets": [
+          {
+            "expr"        : "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{service=\"sports-oracle\"}[5m]))",
+            "legendFormat": "{{route}}"
+          }
+        ],
+        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 }
+      },
+      {
+        "title": "Active Predictions (Total)",
+        "type" : "stat",
+        "targets": [
+          {
+            "expr": "predictions_created_total{service=\"sports-oracle\"}"
+          }
+        ],
+        "gridPos": { "h": 4, "w": 6, "x": 0, "y": 8 }
+      },
+      {
+        "title": "Cache Hit Ratio",
+        "type" : "gauge",
+        "targets": [
+          {
+            "expr": "rate(cache_hits_total[5m]) / (rate(cache_hits_total[5m]) + rate(cache_misses_total[5m]))"
+          }
+        ],
+        "gridPos": { "h": 4, "w": 6, "x": 6, "y": 8 }
+      }
+    ]
+  }
+}

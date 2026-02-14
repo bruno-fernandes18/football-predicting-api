@@ -1,0 +1,56 @@
+"""
+Sports Oracle GraphQL Schema.
+Provides read-only access to predictions and leaderboard data.
+"""
+
+type Query {
+  """Get predictions for the authenticated user"""
+  myPredictions(page: Int = 1, limit: Int = 20): PredictionConnection!
+
+  """Get global leaderboard"""
+  leaderboard(limit: Int = 50)                 : [LeaderboardEntry!]!
+}
+
+type PredictionConnection {
+  items     : [Prediction!]!
+  total     : Int!
+  page      : Int!
+  totalPages: Int!
+}
+
+type Prediction {
+  id             : ID!
+  matchId        : ID!
+  predictedResult: MatchResult!
+  isCorrect      : Boolean
+  resolvedAt     : String
+  createdAt      : String!
+  match          : MatchSummary!
+}
+
+type MatchSummary {
+  homeTeam       : String!
+  awayTeam       : String!
+  status         : String!
+  homeScore      : Int
+  awayScore      : Int
+  result         : MatchResult
+  matchDate      : String!
+}
+
+type LeaderboardEntry {
+  rank            : Int!
+  userId          : ID!
+  username        : String!
+  correctCount    : Int!
+  totalPredictions: Int!
+  accuracy        : Float!
+  streak          : Int!
+  bestStreak      : Int!
+}
+
+enum MatchResult {
+  HOME_WIN
+  AWAY_WIN
+  DRAW
+}
